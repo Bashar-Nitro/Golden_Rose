@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  # Laravel Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: goldenroze_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - goldenroze_network
+    depends_on:
+      - mysql
+      - ai
+    environment:
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=goldenroze
+      - DB_USERNAME=root
+      - DB_PASSWORD=goldenroze123
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_KEY=base64:Lu0yY3xckyD7XQTDdicbuulV8upaEiJyOhd/zuv6NqE=
+      - AI_URL=http://ai:5000
+
+  # AI Recommendation Service
+  ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.ai
+    container_name: goldenroze_ai
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./artifacts:/app/artifacts:ro
+      - ./logs:/app/logs
+    networks:
+      - goldenroze_network
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/', timeout=10)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: goldenroze_mysql
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: goldenroze
+      MYSQL_ROOT_PASSWORD: goldenroze123
+      MYSQL_PASSWORD: goldenroze123
+      MYSQL_USER: goldenroze
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - goldenroze_network
+    command: --default-authentication-plugin=mysql_native_password
+
+  # phpMyAdmin (Optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: goldenroze_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: goldenroze123
+    networks:
+      - goldenroze_network
+    depends_on:
+      - mysql
+
+# Docker Networks
+networks:
+  goldenroze_network:
+    driver: bridge
+
+# Volumes
+volumes:
+  mysql_data:
+    driver: local 

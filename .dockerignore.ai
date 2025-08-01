@@ -1,0 +1,66 @@
+# Laravel specific files (exclude from AI container)
+/app
+/bootstrap
+/config
+/database
+/public
+/resources
+/routes
+/storage
+/tests
+/vendor
+composer.json
+composer.lock
+artisan
+phpunit.xml
+vite.config.js
+package.json
+
+# Docker files
+Dockerfile
+docker-compose.yml
+docker/
+.dockerignore
+
+# Documentation
+README.md
+*.md
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Keep only necessary AI files:
+# - app.py
+# - requirements.txt
+# - data/
+# - artifacts/ 

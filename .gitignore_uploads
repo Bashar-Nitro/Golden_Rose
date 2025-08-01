@@ -1,0 +1,16 @@
+# Upload directories - keep structure but ignore uploaded files
+public/uploads/categories/*
+!public/uploads/categories/.gitkeep
+
+public/uploads/cities/*
+!public/uploads/cities/.gitkeep
+
+public/uploads/hotels/*
+!public/uploads/hotels/.gitkeep
+
+public/uploads/restaurants/*
+!public/uploads/restaurants/.gitkeep
+
+# Keep existing travel images ignore pattern
+public/uploads/travel_images/*
+!public/uploads/travel_images/.gitkeep 
